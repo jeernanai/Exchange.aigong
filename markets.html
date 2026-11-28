@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Markets - Exchange</title>
+  <title>Markets — AIGONG Style Exchange</title>
   <style>
     :root {
-      --bg: #0b0e11;
-      --panel: #151a21;
-      --border: #262e3a;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --green: #0ecb81;
-      --red: #f6465d;
+      --bg: #08090c;
+      --panel: #11141a;
+      --panel-2: #171b24;
+      --border: rgba(212, 175, 55, 0.22);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --red: #ef4444;
     }
 
     * {
@@ -23,7 +26,9 @@
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.10), transparent 40%),
+        var(--bg);
       color: var(--text);
       padding: 16px;
     }
@@ -31,34 +36,50 @@
     .nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 12px 20px;
-      border-radius: 10px;
-      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
     }
 
-    .nav a {
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .nav-links a {
       color: var(--muted);
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
     }
 
-    .nav a.active {
-      color: var(--green);
+    .nav-links a.active {
+      color: var(--gold);
     }
 
     .card {
-      background: var(--panel);
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: 12px;
+      padding: 18px;
     }
 
     .card h1 {
       font-size: 20px;
+      color: var(--gold);
       margin-bottom: 14px;
     }
 
@@ -69,9 +90,9 @@
     }
 
     th, td {
-      padding: 10px 8px;
+      padding: 11px 8px;
       text-align: right;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     th:first-child, td:first-child {
@@ -80,26 +101,27 @@
 
     th {
       color: var(--muted);
-      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
     }
 
-    .up { color: var(--green); font-weight: 600; }
-    .down { color: var(--red); font-weight: 600; }
+    .up { color: var(--green); font-weight: 700; }
+    .down { color: var(--red); font-weight: 700; }
 
     .trade-link {
       display: inline-block;
       padding: 6px 12px;
-      background: rgba(14, 203, 129, 0.16);
-      color: var(--green);
-      border: 1px solid var(--green);
-      border-radius: 6px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
       text-decoration: none;
       font-size: 12px;
       font-weight: 700;
     }
 
     .status {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
     }
@@ -107,10 +129,13 @@
 </head>
 <body>
   <div class="nav">
-    <a href="index.html">กระดานเทรด (Trade)</a>
-    <a href="markets.html" class="active">ราคาเหรียญ (Markets)</a>
-    <a href="staking.html">สเตกกิ้ง (Staking)</a>
-    <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
+    <div class="brand">AIGONG // MARKETS</div>
+    <div class="nav-links">
+      <a href="index.html">กระดานเทรด (Trade)</a>
+      <a href="markets.html" class="active">ราคาเหรียญ (Markets)</a>
+      <a href="staking.html">สเตกกิ้ง (Staking)</a>
+      <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
+    </div>
   </div>
 
   <div class="card">
