@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trade - Exchange Board</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --panel: #151a21;
+      --border: #262e3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #0ecb81;
+      --red: #f6465d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .nav a.active {
+      color: var(--green);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .card h3 {
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 5px 4px;
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-buy { background: var(--green); color: #0b0e11; }
+    .btn-sell { background: var(--red); color: #fff; }
+
+    .note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html" class="active">กระดานเทรด (Trade)</a>
+    <a href="markets.html">ราคาเหรียญ (Markets)</a>
+    <a href="staking.html">สเตกกิ้ง (Staking)</a>
+    <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
+  </div>
+
+  <div class="topbar">
+    <div class="stats-group">
+      <div>
+        <div class="stat-label">เลือกคู่เหรียญ (Public API)</div>
+        <select id="symbolSelect">
+          <option value="BTCUSDT">BTC / USDT</option>
+          <option value="ETHUSDT">ETH / USDT</option>
+          <option value="SOLUSDT">SOL / USDT</option>
+          <option value="BNBUSDT">BNB / USDT</option>
+        </select>
+      </div>
+      <div>
+        <div class="stat-label">ราคาล่าสุด</div>
+        <div id="lastPrice" class="stat-val up">-</div>
+      </div>
+      <div>
+        <div class="stat-label">เปลี่ยนแปลง 24 ชม.</div>
+        <div id="change24h" class="stat-val up">-</div>
+      </div>
+      <div>
+        <div class="stat-label">สถานะการเชื่อมต่อ</div>
+        <div id="connStatus" class="stat-val">กำลังเชื่อมต่อ...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h3>กราฟราคาปิดย้อนหลัง (1h Klines)</h3>
+      <div class="chart-wrap">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Order Book ล่าสุด (Top 6)</h3>
+      <table>
+        <thead>
+          <tr><th>ราคาขาย (Ask)</th><th>จำนวน</th></tr>
+        </thead>
+        <tbody id="asksBody"></tbody>
+      </table>
+      <br />
+      <table>
+        <thead>
+          <tr><th>ราคาซื้อ (Bid)</th><th>จำนวน</th></tr>
+        </thead>
+        <tbody id="bidsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <h3>จำลองส่งคำสั่งซื้อ / ขาย (ไม่ส่งคำสั่งจริง)</h3>
+      <div class="field">
+        <label for="simPrice">ราคา</label>
+        <input id="simPrice" type="number" step="any" />
+      </div>
+      <div class="field">
+        <label for="simAmount">จำนวน</label>
+        <input id="simAmount" type="number" step="any" value="0.01" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-buy" onclick="simulateOrder('BUY')">จำลองซื้อ</button>
+        <button class="btn-sell" onclick="simulateOrder('SELL')">จำลองขาย</button>
+      </div>
+      <div id="simMsg" class="note">ดึงข้อมูลตลาดสาธารณะเพื่อดูราคาและ Order Book เท่านั้น</div>
+    </div>
+
+    <div class="card">
+      <h3>การซื้อขายล่าสุด (Recent Trades)</h3>
+      <table>
+        <thead>
+          <tr><th>ราคา</th><th>จำนวน</th><th>เวลา</th></tr>
+        </thead>
+        <tbody id="tradesBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://api.binance.com/api/v3";
+    let currentSymbol = "BTCUSDT";
+    let priceChart = null;
+    let ws = null;
+
+    const symbolSelect = document.getElementById("symbolSelect");
+    const lastPriceEl = document.getElementById("lastPrice");
+    const change24hEl = document.getElementById("change24h");
+    const connStatusEl = document.getElementById("connStatus");
+    const simPriceInput = document.getElementById("simPrice");
+
+    function fmtNum(val, decimals = 2) {
+      return Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function initChart(labels, prices) {
+      const ctx = document.getElementById("priceChart").getContext("2d");
+      if (priceChart) priceChart.destroy();
+
+      priceChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: `${currentSymbol} Close Price`,
+            data: prices,
+            borderColor: "#0ecb81",
+            backgroundColor: "rgba(14, 203, 129, 0.12)",
+            borderWidth: 2,
+            pointRadius: 1.5,
+            fill: true,
+            tension: 0.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#8b949e", maxTicksLimit: 8 }, grid: { color: "#262e3a" } },
+            y: { ticks: { color: "#8b949e" }, grid: { color: "#262e3a" } }
+          }
+        }
+      });
+    }
+
+    async function loadMarketSnapshot(symbol) {
+      connStatusEl.textContent = "กำลังโหลดข้อมูล...";
+      connStatusEl.className = "stat-val";
+
+      try {
+        const [tickerRes, depthRes, klinesRes, tradesRes] = await Promise.all([
+          fetch(`${API_BASE}/ticker/24hr?symbol=${symbol}`),
+          fetch(`${API_BASE}/depth?symbol=${symbol}&limit=6`),
+          fetch(`${API_BASE}/klines?symbol=${symbol}&interval=1h&limit=40`),
+          fetch(`${API_BASE}/trades?symbol=${symbol}&limit=10`)
+        ]);
+
+        const ticker = await tickerRes.json();
+        const depth = await depthRes.json();
+        const klines = await klinesRes.json();
+        const trades = await tradesRes.json();
+
+        const lastPrice = parseFloat(ticker.lastPrice);
+        const pctChange = parseFloat(ticker.priceChangePercent);
+        const isUp = pctChange >= 0;
+
+        lastPriceEl.textContent = fmtNum(lastPrice, lastPrice < 10 ? 4 : 2);
+        lastPriceEl.className = `stat-val ${isUp ? "up" : "down"}`;
+
+        change24hEl.textContent = `${isUp ? "+" : ""}${pctChange.toFixed(2)}%`;
+        change24hEl.className = `stat-val ${isUp ? "up" : "down"}`;
+
+        if (document.activeElement !== simPriceInput) {
+          simPriceInput.value = lastPrice;
+        }
+
+        document.getElementById("asksBody").innerHTML = depth.asks
+          .slice().reverse()
+          .map(([p, q]) => `<tr><td class="down">${fmtNum(p, 2)}</td><td>${parseFloat(q).toFixed(4)}</td></tr>`)
+          .join("");
+
+        document.getElementById("bidsBody").innerHTML = depth.bids
+          .map(([p, q]) => `<tr><td class="up">${fmtNum(p, 2)}</td><td>${parseFloat(q).toFixed(4)}</td></tr>`)
+          .join("");
+
+        const labels = klines.map(k =>
+          new Date(k[0]).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })
+        );
+        const closes = klines.map(k => parseFloat(k[4]));
+        initChart(labels, closes);
+
+        document.getElementById("tradesBody").innerHTML = trades
+          .slice().reverse()
+          .map(t => {
+            const timeStr = new Date(t.time).toLocaleTimeString("th-TH", { hour12: false });
+            const cls = t.isBuyerMaker ? "down" : "up";
+            return `<tr><td class="${cls}">${fmtNum(t.price, 2)}</td><td>${parseFloat(t.qty).toFixed(4)}</td><td>${timeStr}</td></tr>`;
+          })
+          .join("");
+
+        connStatusEl.textContent = "เชื่อมต่อสำเร็จ";
+        connStatusEl.className = "stat-val up";
+      } catch (err) {
+        connStatusEl.textContent = "โหลดข้อมูลไม่สำเร็จ";
+        connStatusEl.className = "stat-val down";
+        console.error(err);
+      }
+    }
+
+    function connectStream(symbol) {
+      if (ws) ws.close();
+      const streamUrl = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@trade`;
+      ws = new WebSocket(streamUrl);
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        const price = parseFloat(data.p);
+        const qty = parseFloat(data.q);
+        const isSellMaker = data.m;
+
+        lastPriceEl.textContent = fmtNum(price, price < 10 ? 4 : 2);
+        lastPriceEl.className = `stat-val ${isSellMaker ? "down" : "up"}`;
+
+        if (priceChart && priceChart.data.datasets[0].data.length > 0) {
+          const dataset = priceChart.data.datasets[0].data;
+          dataset[dataset.length - 1] = price;
+          priceChart.update("none");
+        }
+
+        const tradesBody = document.getElementById("tradesBody");
+        const timeStr = new Date(data.T).toLocaleTimeString("th-TH", { hour12: false });
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td class="${isSellMaker ? "down" : "up"}">${fmtNum(price, 2)}</td>
+          <td>${qty.toFixed(4)}</td>
+          <td>${timeStr}</td>
+        `;
+        tradesBody.prepend(row);
+        if (tradesBody.children.length > 10) {
+          tradesBody.removeChild(tradesBody.lastChild);
+        }
+      };
+    }
+
+    function simulateOrder(side) {
+      const p = document.getElementById("simPrice").value;
+      const a = document.getElementById("simAmount").value;
+      document.getElementById("simMsg").textContent =
+        `[โหมดจำลอง] คำสั่ง ${side} จำนวน ${a} ที่ราคา ${p} (${currentSymbol})`;
+    }
+
+    symbolSelect.addEventListener("change", (e) => {
+      currentSymbol = e.target.value;
+      loadMarketSnapshot(currentSymbol);
+      connectStream(currentSymbol);
+    });
+
+    loadMarketSnapshot(currentSymbol);
+    connectStream(currentSymbol);
+    setInterval(() => loadMarketSnapshot(currentSymbol), 10000);
+  </script>
+</body>
+</html>
