@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wallet - Exchange</title>
+  <title>Wallet — AIGONG Style Exchange</title>
   <style>
     :root {
-      --bg: #0b0e11;
-      --panel: #151a21;
-      --border: #262e3a;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --green: #0ecb81;
-      --red: #f6465d;
+      --bg: #08090c;
+      --panel: #11141a;
+      --panel-2: #171b24;
+      --border: rgba(212, 175, 55, 0.22);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --red: #ef4444;
     }
 
     * {
@@ -23,7 +26,9 @@
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.10), transparent 40%),
+        var(--bg);
       color: var(--text);
       padding: 16px;
     }
@@ -31,23 +36,38 @@
     .nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 12px 20px;
-      border-radius: 10px;
-      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
     }
 
-    .nav a {
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .nav-links a {
       color: var(--muted);
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
     }
 
-    .nav a.active {
-      color: var(--green);
+    .nav-links a.active {
+      color: var(--gold);
     }
 
     .grid {
@@ -63,14 +83,15 @@
     }
 
     .card {
-      background: var(--panel);
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 18px;
     }
 
     .card h1, .card h2 {
       font-size: 18px;
+      color: var(--gold);
       margin-bottom: 14px;
     }
 
@@ -83,14 +104,14 @@
     th, td {
       padding: 10px 6px;
       text-align: right;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     th:first-child, td:first-child {
       text-align: left;
     }
 
-    th { color: var(--muted); }
+    th { color: var(--muted); font-size: 12px; }
 
     .field {
       margin-bottom: 12px;
@@ -100,13 +121,13 @@
       display: block;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .field select, .field input {
       width: 100%;
       padding: 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
@@ -122,28 +143,31 @@
     button {
       padding: 10px;
       border: none;
-      border-radius: 6px;
-      font-weight: 700;
+      border-radius: 8px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .btn-dep { background: var(--green); color: #0b0e11; }
+    .btn-dep { background: var(--gold); color: #08090c; }
     .btn-wit { background: var(--red); color: #fff; }
 
     .msg {
       margin-top: 10px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--gold);
       min-height: 18px;
     }
   </style>
 </head>
 <body>
   <div class="nav">
-    <a href="index.html">กระดานเทรด (Trade)</a>
-    <a href="markets.html">ราคาเหรียญ (Markets)</a>
-    <a href="staking.html">สเตกกิ้ง (Staking)</a>
-    <a href="wallet.html" class="active">กระเป๋าเงิน (Wallet)</a>
+    <div class="brand">AIGONG // WALLET</div>
+    <div class="nav-links">
+      <a href="index.html">กระดานเทรด (Trade)</a>
+      <a href="markets.html">ราคาเหรียญ (Markets)</a>
+      <a href="staking.html">สเตกกิ้ง (Staking)</a>
+      <a href="wallet.html" class="active">กระเป๋าเงิน (Wallet)</a>
+    </div>
   </div>
 
   <div class="grid">
