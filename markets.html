@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markets - Exchange</title>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --panel: #151a21;
+      --border: #262e3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #0ecb81;
+      --red: #f6465d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .nav a.active {
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card h1 {
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .up { color: var(--green); font-weight: 600; }
+    .down { color: var(--red); font-weight: 600; }
+
+    .trade-link {
+      display: inline-block;
+      padding: 6px 12px;
+      background: rgba(14, 203, 129, 0.16);
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">กระดานเทรด (Trade)</a>
+    <a href="markets.html" class="active">ราคาเหรียญ (Markets)</a>
+    <a href="staking.html">สเตกกิ้ง (Staking)</a>
+    <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
+  </div>
+
+  <div class="card">
+    <h1>ราคาเหรียญตลาด (24h Market Overview)</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>คู่เหรียญ</th>
+          <th>ราคาล่าสุด (USDT)</th>
+          <th>เปลี่ยนแปลง 24 ชม.</th>
+          <th>ปริมาณ 24 ชม.</th>
+          <th>การทำงาน</th>
+        </tr>
+      </thead>
+      <tbody id="marketRows">
+        <tr><td colspan="5">กำลังโหลดข้อมูล...</td></tr>
+      </tbody>
+    </table>
+    <div id="marketStatus" class="status"></div>
+  </div>
+
+  <script>
+    const SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT"];
+    const marketRows = document.getElementById("marketRows");
+    const marketStatus = document.getElementById("marketStatus");
+
+    function fmt(n, dec = 2) {
+      return Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    async function loadMarkets() {
+      try {
+        const res = await fetch("https://api.binance.com/api/v3/ticker/24hr");
+        const allTickers = await res.json();
+        const filtered = SYMBOLS
+          .map(sym => allTickers.find(item => item.symbol === sym))
+          .filter(Boolean);
+
+        marketRows.innerHTML = filtered.map(t => {
+          const price = parseFloat(t.lastPrice);
+          const pct = parseFloat(t.priceChangePercent);
+          const vol = parseFloat(t.quoteVolume);
+          const isUp = pct >= 0;
+          const pairLabel = t.symbol.replace("USDT", " / USDT");
+
+          return `
+            <tr>
+              <td><strong>${pairLabel}</strong></td>
+              <td>${fmt(price, price < 10 ? 4 : 2)}</td>
+              <td class="${isUp ? "up" : "down"}">${isUp ? "+" : ""}${pct.toFixed(2)}%</td>
+              <td>${fmt(vol, 0)} USDT</td>
+              <td><a class="trade-link" href="index.html">ไปหน้าเทรด</a></td>
+            </tr>
+          `;
+        }).join("");
+
+        marketStatus.textContent = `อัปเดตล่าสุด: ${new Date().toLocaleTimeString("th-TH")}`;
+      } catch (e) {
+        marketRows.innerHTML = `<tr><td colspan="5">โหลดข้อมูลราคาไม่สำเร็จ</td></tr>`;
+        marketStatus.textContent = "ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือ API";
+      }
+    }
+
+    loadMarkets();
+    setInterval(loadMarkets, 10000);
+  </script>
+</body>
+</html>
