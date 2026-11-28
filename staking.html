@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staking - Exchange</title>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --panel: #151a21;
+      --border: #262e3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #0ecb81;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .nav a.active {
+      color: var(--green);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .coin-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .coin-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .apy-badge {
+      background: rgba(14, 203, 129, 0.15);
+      color: var(--green);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .stat-row span {
+      color: var(--muted);
+    }
+
+    .field {
+      margin: 16px 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .btn-stake {
+      width: 100%;
+      padding: 12px;
+      background: var(--green);
+      color: #0b0e11;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--green);
+      text-align: center;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">กระดานเทรด (Trade)</a>
+    <a href="markets.html">ราคาเหรียญ (Markets)</a>
+    <a href="staking.html" class="active">สเตกกิ้ง (Staking)</a>
+    <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
+  </div>
+
+  <div class="header">
+    <h1>ระบบล็อกเหรียญรับผลตอบแทน (Staking - โหมดจำลอง)</h1>
+    <p>หน้าจำลองสำหรับทดลองฝากสินทรัพย์ดิจิทัลเพื่อรับผลตอบแทน</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="coin-info">
+        <div class="coin-name">SOL Staking</div>
+        <div class="apy-badge">7.2% APY</div>
+      </div>
+      <div class="stat-row">
+        <span>ระยะเวลาฝาก:</span>
+        <strong>ยืดหยุ่น (Flexible)</strong>
+      </div>
+      <div class="stat-row">
+        <span>ขั้นต่ำ:</span>
+        <strong>0.1 SOL</strong>
+      </div>
+      <div class="field">
+        <label for="solAmount">จำนวนที่ต้องการ Staking</label>
+        <input id="solAmount" type="number" step="0.1" min="0.1" value="1.0" />
+      </div>
+      <button class="btn-stake" onclick="stakeCoin('SOL')">เริ่ม Staking SOL</button>
+      <div id="solMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="coin-info">
+        <div class="coin-name">ETH Staking</div>
+        <div class="apy-badge">4.5% APY</div>
+      </div>
+      <div class="stat-row">
+        <span>ระยะเวลาฝาก:</span>
+        <strong>ล็อก 30 วัน</strong>
+      </div>
+      <div class="stat-row">
+        <span>ขั้นต่ำ:</span>
+        <strong>0.01 ETH</strong>
+      </div>
+      <div class="field">
+        <label for="ethAmount">จำนวนที่ต้องการ Staking</label>
+        <input id="ethAmount" type="number" step="0.01" min="0.01" value="0.1" />
+      </div>
+      <button class="btn-stake" onclick="stakeCoin('ETH')">เริ่ม Staking ETH</button>
+      <div id="ethMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    function stakeCoin(coin) {
+      const input = document.getElementById(`${coin.toLowerCase()}Amount`);
+      const msg = document.getElementById(`${coin.toLowerCase()}Msg`);
+      const val = parseFloat(input.value);
+
+      if (!val || val <= 0) {
+        msg.textContent = "กรุณากรอกจำนวนมากกว่า 0";
+        return;
+      }
+
+      msg.textContent = `ทำรายการ Staking จำนวน ${val} ${coin} เรียบร้อยแล้ว (โหมดจำลอง)`;
+    }
+  </script>
+</body>
+</html>
