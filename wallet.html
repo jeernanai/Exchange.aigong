@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallet - Exchange</title>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --panel: #151a21;
+      --border: #262e3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #0ecb81;
+      --red: #f6465d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .nav a.active {
+      color: var(--green);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .card h1, .card h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 6px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th { color: var(--muted); }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field select, .field input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dep { background: var(--green); color: #0b0e11; }
+    .btn-wit { background: var(--red); color: #fff; }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">กระดานเทรด (Trade)</a>
+    <a href="markets.html">ราคาเหรียญ (Markets)</a>
+    <a href="staking.html">สเตกกิ้ง (Staking)</a>
+    <a href="wallet.html" class="active">กระเป๋าเงิน (Wallet)</a>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h1>ยอดสินทรัพย์ในกระเป๋า (จำลอง)</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>สินทรัพย์</th>
+            <th>ยอดคงเหลือ</th>
+          </tr>
+        </thead>
+        <tbody id="balanceBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>ฝาก / ถอน สินทรัพย์ (โหมดจำลอง)</h2>
+      <div class="field">
+        <label for="assetSelect">เลือกสินทรัพย์</label>
+        <select id="assetSelect">
+          <option value="USDT">USDT</option>
+          <option value="BTC">BTC</option>
+          <option value="ETH">ETH</option>
+          <option value="SOL">SOL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="amountInput">จำนวน</label>
+        <input id="amountInput" type="number" step="any" min="0.0001" value="100" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-dep" onclick="updateBalance('DEPOSIT')">จำลองฝาก</button>
+        <button class="btn-wit" onclick="updateBalance('WITHDRAW')">จำลองถอน</button>
+      </div>
+      <div id="walletMsg" class="msg">บันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ใช่เงินจริง</div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_BALANCES = {
+      USDT: 10000,
+      BTC: 0.25,
+      ETH: 2.5,
+      SOL: 15
+    };
+
+    function getBalances() {
+      const saved = localStorage.getItem("demo_wallet_balances");
+      if (!saved) {
+        localStorage.setItem("demo_wallet_balances", JSON.stringify(DEFAULT_BALANCES));
+        return { ...DEFAULT_BALANCES };
+      }
+      return JSON.parse(saved);
+    }
+
+    function renderBalances() {
+      const bal = getBalances();
+      document.getElementById("balanceBody").innerHTML = Object.entries(bal)
+        .map(([asset, qty]) => `
+          <tr>
+            <td><strong>${asset}</strong></td>
+            <td>${Number(qty).toLocaleString("en-US", { maximumFractionDigits: 6 })}</td>
+          </tr>
+        `).join("");
+    }
+
+    function updateBalance(type) {
+      const asset = document.getElementById("assetSelect").value;
+      const amt = parseFloat(document.getElementById("amountInput").value);
+      const msgEl = document.getElementById("walletMsg");
+
+      if (!amt || amt <= 0) {
+        msgEl.textContent = "กรุณากรอกจำนวนมากกว่า 0";
+        return;
+      }
+
+      const bal = getBalances();
+      const current = bal[asset] || 0;
+
+      if (type === "DEPOSIT") {
+        bal[asset] = current + amt;
+        msgEl.textContent = `จำลองฝาก ${amt} ${asset} สำเร็จ`;
+      } else {
+        if (amt > current) {
+          msgEl.textContent = `ยอด ${asset} คงเหลือไม่พอสำหรับถอน`;
+          return;
+        }
+        bal[asset] = current - amt;
+        msgEl.textContent = `จำลองถอน ${amt} ${asset} สำเร็จ`;
+      }
+
+      localStorage.setItem("demo_wallet_balances", JSON.stringify(bal));
+      renderBalances();
+    }
+
+    renderBalances();
+  </script>
+</body>
+</html>
