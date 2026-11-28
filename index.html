@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trade - Exchange Board</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>AIGONG Style Exchange — Trade</title>
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
-      --bg: #0b0e11;
-      --panel: #151a21;
-      --border: #262e3a;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --green: #0ecb81;
-      --red: #f6465d;
+      --bg: #08090c;
+      --panel: #11141a;
+      --panel-2: #171b24;
+      --border: rgba(212, 175, 55, 0.22);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --red: #ef4444;
     }
 
     * {
@@ -24,7 +27,9 @@
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.10), transparent 40%),
+        var(--bg);
       color: var(--text);
       padding: 16px;
     }
@@ -32,83 +37,94 @@
     .nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 12px 20px;
-      border-radius: 10px;
+      padding: 12px 18px;
+      border-radius: 12px;
       margin-bottom: 16px;
     }
 
-    .nav a {
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .nav-links a {
       color: var(--muted);
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
     }
 
-    .nav a.active {
-      color: var(--green);
+    .nav-links a.active {
+      color: var(--gold);
     }
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 14px 20px;
-      border-radius: 10px;
+    .hero-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
       margin-bottom: 16px;
     }
 
-    .stats-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      align-items: center;
+    .kpi-card {
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 700;
     }
 
     select {
+      width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
       font-size: 14px;
-      font-weight: 600;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .stat-val {
-      font-size: 15px;
       font-weight: 600;
     }
 
     .up { color: var(--green); }
     .down { color: var(--red); }
 
-    .main-grid {
+    .board-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: 2.1fr 1fr;
       gap: 16px;
       margin-bottom: 16px;
     }
 
-    .bottom-grid {
+    .sub-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 16px;
     }
 
-    @media (max-width: 960px) {
-      .main-grid, .bottom-grid {
+    @media (max-width: 980px) {
+      .board-grid, .sub-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -116,43 +132,81 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 16px;
     }
 
-    .card h3 {
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
       font-size: 13px;
-      margin-bottom: 10px;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--gold);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
-    .chart-wrap {
-      position: relative;
-      height: 320px;
-      width: 100%;
+    .tf-group {
+      display: flex;
+      gap: 6px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 5px 4px;
-      text-align: right;
-    }
-
-    th:first-child, td:first-child {
-      text-align: left;
-    }
-
-    th {
+    .tf-btn {
+      background: var(--bg);
       color: var(--muted);
-      font-weight: 500;
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tf-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #candleChart {
+      width: 100%;
+      height: 360px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active.buy {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .tab-btn.active.sell {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--red);
+      color: var(--red);
     }
 
     .field {
@@ -163,128 +217,155 @@
       display: block;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .field input {
       width: 100%;
-      padding: 9px 10px;
-      border-radius: 6px;
+      padding: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-size: 14px;
     }
 
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    button {
-      padding: 10px;
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
+      font-weight: 800;
       font-size: 14px;
-      font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-buy { background: var(--green); color: #0b0e11; }
-    .btn-sell { background: var(--red); color: #fff; }
+    .submit-btn.buy { background: var(--green); color: #06100c; }
+    .submit-btn.sell { background: var(--red); color: #fff; }
 
-    .note {
+    .msg {
       margin-top: 10px;
       font-size: 12px;
+      color: var(--gold);
+      min-height: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 6px 4px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
       color: var(--muted);
+      font-size: 12px;
     }
   </style>
 </head>
 <body>
   <div class="nav">
-    <a href="index.html" class="active">กระดานเทรด (Trade)</a>
-    <a href="markets.html">ราคาเหรียญ (Markets)</a>
-    <a href="staking.html">สเตกกิ้ง (Staking)</a>
-    <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
-  </div>
-
-  <div class="topbar">
-    <div class="stats-group">
-      <div>
-        <div class="stat-label">เลือกคู่เหรียญ (Public API)</div>
-        <select id="symbolSelect">
-          <option value="BTCUSDT">BTC / USDT</option>
-          <option value="ETHUSDT">ETH / USDT</option>
-          <option value="SOLUSDT">SOL / USDT</option>
-          <option value="BNBUSDT">BNB / USDT</option>
-        </select>
-      </div>
-      <div>
-        <div class="stat-label">ราคาล่าสุด</div>
-        <div id="lastPrice" class="stat-val up">-</div>
-      </div>
-      <div>
-        <div class="stat-label">เปลี่ยนแปลง 24 ชม.</div>
-        <div id="change24h" class="stat-val up">-</div>
-      </div>
-      <div>
-        <div class="stat-label">สถานะการเชื่อมต่อ</div>
-        <div id="connStatus" class="stat-val">กำลังเชื่อมต่อ...</div>
-      </div>
+    <div class="brand">AIGONG // EXCHANGE BOARD</div>
+    <div class="nav-links">
+      <a href="index.html" class="active">กระดานเทรด (Trade)</a>
+      <a href="markets.html">ราคาเหรียญ (Markets)</a>
+      <a href="staking.html">สเตกกิ้ง (Staking)</a>
+      <a href="wallet.html">กระเป๋าเงิน (Wallet)</a>
     </div>
   </div>
 
-  <div class="main-grid">
+  <div class="hero-strip">
+    <div class="kpi-card">
+      <div class="kpi-label">คู่เหรียญ (Public API)</div>
+      <select id="symbolSelect">
+        <option value="BTCUSDT">BTC / USDT</option>
+        <option value="ETHUSDT">ETH / USDT</option>
+        <option value="BNBUSDT">BNB / USDT</option>
+        <option value="SOLUSDT">SOL / USDT</option>
+      </select>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ราคาล่าสุด</div>
+      <div id="lastPrice" class="kpi-val up">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">เปลี่ยนแปลง 24 ชม.</div>
+      <div id="change24h" class="kpi-val up">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">สถานะสตรีม</div>
+      <div id="connStatus" class="kpi-val">กำลังเชื่อมต่อ...</div>
+    </div>
+  </div>
+
+  <div class="board-grid">
     <div class="card">
-      <h3>กราฟราคาปิดย้อนหลัง (1h Klines)</h3>
-      <div class="chart-wrap">
-        <canvas id="priceChart"></canvas>
+      <div class="card-head">
+        <div class="card-title">Candlestick Chart</div>
+        <div class="tf-group">
+          <button class="tf-btn" data-tf="15m">15m</button>
+          <button class="tf-btn active" data-tf="1h">1h</button>
+          <button class="tf-btn" data-tf="4h">4h</button>
+        </div>
       </div>
+      <div id="candleChart"></div>
     </div>
 
     <div class="card">
-      <h3>Order Book ล่าสุด (Top 6)</h3>
+      <div class="card-head">
+        <div class="card-title">Order / Swap Panel (จำลอง)</div>
+      </div>
+      <div class="tabs">
+        <button id="buyTab" class="tab-btn active buy" onclick="setSide('BUY')">BUY / SWAP IN</button>
+        <button id="sellTab" class="tab-btn sell" onclick="setSide('SELL')">SELL / SWAP OUT</button>
+      </div>
+      <div class="field">
+        <label for="orderPrice">ราคาต่อหน่วย</label>
+        <input id="orderPrice" type="number" step="any" />
+      </div>
+      <div class="field">
+        <label for="orderAmount">จำนวนเหรียญ</label>
+        <input id="orderAmount" type="number" step="any" value="0.01" />
+      </div>
+      <div class="field">
+        <label>ยอดรวมโดยประมาณ</label>
+        <div id="totalEst" class="kpi-val" style="color: var(--gold); font-size: 15px;">-</div>
+      </div>
+      <button id="submitOrderBtn" class="submit-btn buy" onclick="submitSimOrder()">ยืนยันคำสั่งจำลอง</button>
+      <div id="orderMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <div class="sub-grid">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Asks (ราคาขาย)</div></div>
       <table>
-        <thead>
-          <tr><th>ราคาขาย (Ask)</th><th>จำนวน</th></tr>
-        </thead>
+        <thead><tr><th>ราคา</th><th>จำนวน</th></tr></thead>
         <tbody id="asksBody"></tbody>
       </table>
-      <br />
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">Bids (ราคาซื้อ)</div></div>
       <table>
-        <thead>
-          <tr><th>ราคาซื้อ (Bid)</th><th>จำนวน</th></tr>
-        </thead>
+        <thead><tr><th>ราคา</th><th>จำนวน</th></tr></thead>
         <tbody id="bidsBody"></tbody>
       </table>
     </div>
-  </div>
-
-  <div class="bottom-grid">
-    <div class="card">
-      <h3>จำลองส่งคำสั่งซื้อ / ขาย (ไม่ส่งคำสั่งจริง)</h3>
-      <div class="field">
-        <label for="simPrice">ราคา</label>
-        <input id="simPrice" type="number" step="any" />
-      </div>
-      <div class="field">
-        <label for="simAmount">จำนวน</label>
-        <input id="simAmount" type="number" step="any" value="0.01" />
-      </div>
-      <div class="btn-row">
-        <button class="btn-buy" onclick="simulateOrder('BUY')">จำลองซื้อ</button>
-        <button class="btn-sell" onclick="simulateOrder('SELL')">จำลองขาย</button>
-      </div>
-      <div id="simMsg" class="note">ดึงข้อมูลตลาดสาธารณะเพื่อดูราคาและ Order Book เท่านั้น</div>
-    </div>
 
     <div class="card">
-      <h3>การซื้อขายล่าสุด (Recent Trades)</h3>
+      <div class="card-head"><div class="card-title">Recent Trades</div></div>
       <table>
-        <thead>
-          <tr><th>ราคา</th><th>จำนวน</th><th>เวลา</th></tr>
-        </thead>
+        <thead><tr><th>ราคา</th><th>จำนวน</th><th>เวลา</th></tr></thead>
         <tbody id="tradesBody"></tbody>
       </table>
     </div>
@@ -292,169 +373,193 @@
 
   <script>
     const API_BASE = "https://api.binance.com/api/v3";
-    let currentSymbol = "BTCUSDT";
-    let priceChart = null;
-    let ws = null;
+    let symbol = "BTCUSDT";
+    let interval = "1h";
+    let side = "BUY";
+    let chart, candleSeries, lastCandle, ws;
 
     const symbolSelect = document.getElementById("symbolSelect");
     const lastPriceEl = document.getElementById("lastPrice");
     const change24hEl = document.getElementById("change24h");
     const connStatusEl = document.getElementById("connStatus");
-    const simPriceInput = document.getElementById("simPrice");
+    const priceInput = document.getElementById("orderPrice");
+    const amountInput = document.getElementById("orderAmount");
+    const totalEstEl = document.getElementById("totalEst");
 
-    function fmtNum(val, decimals = 2) {
-      return Number(val).toLocaleString("en-US", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
+    function fmt(n, d = 2) {
+      return Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
       });
     }
 
-    function initChart(labels, prices) {
-      const ctx = document.getElementById("priceChart").getContext("2d");
-      if (priceChart) priceChart.destroy();
+    function updateTotal() {
+      const p = parseFloat(priceInput.value) || 0;
+      const a = parseFloat(amountInput.value) || 0;
+      totalEstEl.textContent = `${fmt(p * a, 2)} USDT`;
+    }
 
-      priceChart = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: `${currentSymbol} Close Price`,
-            data: prices,
-            borderColor: "#0ecb81",
-            backgroundColor: "rgba(14, 203, 129, 0.12)",
-            borderWidth: 2,
-            pointRadius: 1.5,
-            fill: true,
-            tension: 0.2
-          }]
+    function setSide(nextSide) {
+      side = nextSide;
+      const buyTab = document.getElementById("buyTab");
+      const sellTab = document.getElementById("sellTab");
+      const btn = document.getElementById("submitOrderBtn");
+      buyTab.classList.toggle("active", side === "BUY");
+      sellTab.classList.toggle("active", side === "SELL");
+      btn.className = `submit-btn ${side === "BUY" ? "buy" : "sell"}`;
+      btn.textContent = side === "BUY" ? "ยืนยันคำสั่งซื้อ (จำลอง)" : "ยืนยันคำสั่งขาย (จำลอง)";
+    }
+
+    function submitSimOrder() {
+      document.getElementById("orderMsg").textContent =
+        `บันทึกคำสั่ง ${side} จำนวน ${amountInput.value} ที่ราคา ${priceInput.value} (${symbol}) แล้ว`;
+    }
+
+    function setupChart() {
+      const container = document.getElementById("candleChart");
+      container.innerHTML = "";
+      chart = LightweightCharts.createChart(container, {
+        layout: {
+          background: { color: "#11141a" },
+          textColor: "#9ca3af"
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: "#8b949e", maxTicksLimit: 8 }, grid: { color: "#262e3a" } },
-            y: { ticks: { color: "#8b949e" }, grid: { color: "#262e3a" } }
-          }
-        }
+        grid: {
+          vertLines: { color: "rgba(255,255,255,0.05)" },
+          horzLines: { color: "rgba(255,255,255,0.05)" }
+        },
+        rightPriceScale: { borderColor: "rgba(212,175,55,0.22)" },
+        timeScale: { borderColor: "rgba(212,175,55,0.22)", timeVisible: true }
+      });
+
+      candleSeries = chart.addCandlestickSeries({
+        upColor: "#10b981",
+        downColor: "#ef4444",
+        borderVisible: false,
+        wickUpColor: "#10b981",
+        wickDownColor: "#ef4444"
+      });
+
+      window.addEventListener("resize", () => {
+        chart.applyOptions({ width: container.clientWidth });
       });
     }
 
-    async function loadMarketSnapshot(symbol) {
-      connStatusEl.textContent = "กำลังโหลดข้อมูล...";
-      connStatusEl.className = "stat-val";
-
+    async function loadData() {
+      connStatusEl.textContent = "กำลังโหลด...";
       try {
-        const [tickerRes, depthRes, klinesRes, tradesRes] = await Promise.all([
+        const [tRes, dRes, kRes, trRes] = await Promise.all([
           fetch(`${API_BASE}/ticker/24hr?symbol=${symbol}`),
           fetch(`${API_BASE}/depth?symbol=${symbol}&limit=6`),
-          fetch(`${API_BASE}/klines?symbol=${symbol}&interval=1h&limit=40`),
-          fetch(`${API_BASE}/trades?symbol=${symbol}&limit=10`)
+          fetch(`${API_BASE}/klines?symbol=${symbol}&interval=${interval}&limit=80`),
+          fetch(`${API_BASE}/trades?symbol=${symbol}&limit=8`)
         ]);
 
-        const ticker = await tickerRes.json();
-        const depth = await depthRes.json();
-        const klines = await klinesRes.json();
-        const trades = await tradesRes.json();
+        const ticker = await tRes.json();
+        const depth = await dRes.json();
+        const klines = await kRes.json();
+        const trades = await trRes.json();
 
-        const lastPrice = parseFloat(ticker.lastPrice);
-        const pctChange = parseFloat(ticker.priceChangePercent);
-        const isUp = pctChange >= 0;
+        const lp = parseFloat(ticker.lastPrice);
+        const pct = parseFloat(ticker.priceChangePercent);
+        const isUp = pct >= 0;
 
-        lastPriceEl.textContent = fmtNum(lastPrice, lastPrice < 10 ? 4 : 2);
-        lastPriceEl.className = `stat-val ${isUp ? "up" : "down"}`;
+        lastPriceEl.textContent = fmt(lp, lp < 10 ? 4 : 2);
+        lastPriceEl.className = `kpi-val ${isUp ? "up" : "down"}`;
+        change24hEl.textContent = `${isUp ? "+" : ""}${pct.toFixed(2)}%`;
+        change24hEl.className = `kpi-val ${isUp ? "up" : "down"}`;
 
-        change24hEl.textContent = `${isUp ? "+" : ""}${pctChange.toFixed(2)}%`;
-        change24hEl.className = `stat-val ${isUp ? "up" : "down"}`;
-
-        if (document.activeElement !== simPriceInput) {
-          simPriceInput.value = lastPrice;
+        if (document.activeElement !== priceInput) {
+          priceInput.value = lp;
+          updateTotal();
         }
 
+        const candles = klines.map(k => ({
+          time: Math.floor(k[0] / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4])
+        }));
+        candleSeries.setData(candles);
+        lastCandle = candles[candles.length - 1] || null;
+
         document.getElementById("asksBody").innerHTML = depth.asks
-          .slice().reverse()
-          .map(([p, q]) => `<tr><td class="down">${fmtNum(p, 2)}</td><td>${parseFloat(q).toFixed(4)}</td></tr>`)
+          .map(([p, q]) => `<tr><td class="down">${fmt(p, 2)}</td><td>${parseFloat(q).toFixed(4)}</td></tr>`)
           .join("");
 
         document.getElementById("bidsBody").innerHTML = depth.bids
-          .map(([p, q]) => `<tr><td class="up">${fmtNum(p, 2)}</td><td>${parseFloat(q).toFixed(4)}</td></tr>`)
+          .map(([p, q]) => `<tr><td class="up">${fmt(p, 2)}</td><td>${parseFloat(q).toFixed(4)}</td></tr>`)
           .join("");
-
-        const labels = klines.map(k =>
-          new Date(k[0]).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })
-        );
-        const closes = klines.map(k => parseFloat(k[4]));
-        initChart(labels, closes);
 
         document.getElementById("tradesBody").innerHTML = trades
           .slice().reverse()
           .map(t => {
-            const timeStr = new Date(t.time).toLocaleTimeString("th-TH", { hour12: false });
+            const tm = new Date(t.time).toLocaleTimeString("th-TH", { hour12: false });
             const cls = t.isBuyerMaker ? "down" : "up";
-            return `<tr><td class="${cls}">${fmtNum(t.price, 2)}</td><td>${parseFloat(t.qty).toFixed(4)}</td><td>${timeStr}</td></tr>`;
+            return `<tr><td class="${cls}">${fmt(t.price, 2)}</td><td>${parseFloat(t.qty).toFixed(4)}</td><td>${tm}</td></tr>`;
           })
           .join("");
 
-        connStatusEl.textContent = "เชื่อมต่อสำเร็จ";
-        connStatusEl.className = "stat-val up";
+        connStatusEl.textContent = "LIVE";
+        connStatusEl.className = "kpi-val up";
       } catch (err) {
-        connStatusEl.textContent = "โหลดข้อมูลไม่สำเร็จ";
-        connStatusEl.className = "stat-val down";
-        console.error(err);
+        connStatusEl.textContent = "ออฟไลน์";
+        connStatusEl.className = "kpi-val down";
       }
     }
 
-    function connectStream(symbol) {
+    function connectWs() {
       if (ws) ws.close();
-      const streamUrl = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@trade`;
-      ws = new WebSocket(streamUrl);
+      ws = new WebSocket(`wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@trade`);
+      ws.onmessage = (ev) => {
+        const d = JSON.parse(ev.data);
+        const p = parseFloat(d.p);
+        const q = parseFloat(d.q);
+        const sellMaker = d.m;
 
-      ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        const price = parseFloat(data.p);
-        const qty = parseFloat(data.q);
-        const isSellMaker = data.m;
+        lastPriceEl.textContent = fmt(p, p < 10 ? 4 : 2);
+        lastPriceEl.className = `kpi-val ${sellMaker ? "down" : "up"}`;
 
-        lastPriceEl.textContent = fmtNum(price, price < 10 ? 4 : 2);
-        lastPriceEl.className = `stat-val ${isSellMaker ? "down" : "up"}`;
-
-        if (priceChart && priceChart.data.datasets[0].data.length > 0) {
-          const dataset = priceChart.data.datasets[0].data;
-          dataset[dataset.length - 1] = price;
-          priceChart.update("none");
+        if (lastCandle) {
+          lastCandle = {
+            ...lastCandle,
+            high: Math.max(lastCandle.high, p),
+            low: Math.min(lastCandle.low, p),
+            close: p
+          };
+          candleSeries.update(lastCandle);
         }
 
-        const tradesBody = document.getElementById("tradesBody");
-        const timeStr = new Date(data.T).toLocaleTimeString("th-TH", { hour12: false });
+        const tb = document.getElementById("tradesBody");
+        const tm = new Date(d.T).toLocaleTimeString("th-TH", { hour12: false });
         const row = document.createElement("tr");
-        row.innerHTML = `
-          <td class="${isSellMaker ? "down" : "up"}">${fmtNum(price, 2)}</td>
-          <td>${qty.toFixed(4)}</td>
-          <td>${timeStr}</td>
-        `;
-        tradesBody.prepend(row);
-        if (tradesBody.children.length > 10) {
-          tradesBody.removeChild(tradesBody.lastChild);
-        }
+        row.innerHTML = `<td class="${sellMaker ? "down" : "up"}">${fmt(p, 2)}</td><td>${q.toFixed(4)}</td><td>${tm}</td>`;
+        tb.prepend(row);
+        if (tb.children.length > 8) tb.removeChild(tb.lastChild);
       };
     }
 
-    function simulateOrder(side) {
-      const p = document.getElementById("simPrice").value;
-      const a = document.getElementById("simAmount").value;
-      document.getElementById("simMsg").textContent =
-        `[โหมดจำลอง] คำสั่ง ${side} จำนวน ${a} ที่ราคา ${p} (${currentSymbol})`;
-    }
-
-    symbolSelect.addEventListener("change", (e) => {
-      currentSymbol = e.target.value;
-      loadMarketSnapshot(currentSymbol);
-      connectStream(currentSymbol);
+    document.querySelectorAll(".tf-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        interval = btn.dataset.tf;
+        loadData();
+      });
     });
 
-    loadMarketSnapshot(currentSymbol);
-    connectStream(currentSymbol);
-    setInterval(() => loadMarketSnapshot(currentSymbol), 10000);
+    symbolSelect.addEventListener("change", (e) => {
+      symbol = e.target.value;
+      loadData();
+      connectWs();
+    });
+
+    priceInput.addEventListener("input", updateTotal);
+    amountInput.addEventListener("input", updateTotal);
+
+    setupChart();
+    loadData();
+    connectWs();
   </script>
 </body>
 </html>
